@@ -50,7 +50,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'to_gateway_payment'){
     foreach ($cart_product as $cart_product){
         $detailproduct =getDetailsCart2($cart_product['id']);
         if ($detailproduct['status'] === 'inactive'){
-            unset($_SESSION['cart_user']['product'][$cart_product["id"]]);
+            unset($_SESSION['cart_user']['products'][$cart_product["id"]]);
             continue;
         }elseif ($detailproduct['status'] === 'stop_selling'){
             $error[] = [
@@ -58,7 +58,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'to_gateway_payment'){
                 'massage' => "محصول  \"{$detailproduct['title']}\" به دلیل توقف فروش از سبد خرید شما حذف شد.",
                 'icon' => 'danger',
             ];
-            unset($_SESSION['cart_user']['product'][$cart_product["id"]]);
+            unset($_SESSION['cart_user']['products'][$cart_product["id"]]);
             continue;
         }
 
@@ -68,7 +68,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'to_gateway_payment'){
                 'massage' => "محصول  \"{$detailproduct['title']}\" به دلیل اتمام موجودی از سبد خرید شما حذف شد.",
                 'icon' => 'danger',
             ];
-            unset($_SESSION['cart_user']['product'][$cart_product["id"]]);
+            unset($_SESSION['cart_user']['products'][$cart_product["id"]]);
             continue;
         }elseif ((int)$detailproduct['stock'] < $cart_product['quantity']){
             $error[] = [
@@ -76,7 +76,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'to_gateway_payment'){
                 'massage' => "محصول  \"{$detailproduct['title']}\"به اندازه درخواستی شما موجود نبود به همین دلیل تعداد کالا های شما آپدیت شد.",
                 'icon' => 'warning',
             ];
-            $_SESSION['cart_user']['product'][$cart_product["id"]]['quantity'] = (int)$detailproduct['stock'];
+            $_SESSION['cart_user']['products'][$cart_product["id"]]['quantity'] = (int)$detailproduct['stock'];
         }
         if ((float)$detailproduct['price'] !== (float)$cart_product["price"]){
             $error[] = [
@@ -84,7 +84,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'to_gateway_payment'){
                 'massage' => "قیمت محصول  \"{$detailproduct['title']}\" در سبد خرید شما تعغیر کرد",
                 'icon' => 'warning',
             ];
-            $_SESSION['cart_user']['product'][$cart_product["id"]]['price'] = (float)$detailproduct['price'];
+            $_SESSION['cart_user']['products'][$cart_product["id"]]['price'] = (float)$detailproduct['price'];
         }
 
         if ((float)$detailproduct['price_discounted'] !== (float)$cart_product["price_discounted"]){
@@ -93,7 +93,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'to_gateway_payment'){
                 'massage' => "قیمت با تخفیف محصول  \"{$detailproduct['title']}\" در سبد خرید شما تعغیر کرد",
                 'icon' => 'warning',
             ];
-            $_SESSION['cart_user']['product'][$cart_product["id"]]['price_discounted'] = (float)$detailproduct['price_discounted'];
+            $_SESSION['cart_user']['products'][$cart_product["id"]]['price_discounted'] = (float)$detailproduct['price_discounted'];
         }
 
         $cart_product = $_SESSION['cart_user']['products'][$cart_product['id']]; // get new change product info
