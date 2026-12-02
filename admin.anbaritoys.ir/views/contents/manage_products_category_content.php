@@ -1,4 +1,4 @@
-<?php $anProductId = isset($_GET['product_id']) ? $_GET['product_id'] : ''; ?>
+<?php $anProductId = (int)($_GET['product_id'] ?? 0); ?>
 <div class="an-card">
     <div class="an-card-head">
         <div>

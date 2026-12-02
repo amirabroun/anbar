@@ -16,8 +16,8 @@ $anCategoryPhotos = getPhotoProductList($_GET['category_id'] ?? null);
         </a>
     </div>
     <div class="an-card-body">
-        <input id="input_category_id" type="hidden" value="<?php echo $_GET['category_id'] ?? '' ?>">
-        <div class="an-drop" id="anDrop" data-an-product="<?php echo $_GET['category_id'] ?? '' ?>" data-an-file="photo_category">
+        <input id="input_category_id" type="hidden" value="<?php echo (int)($_GET['category_id'] ?? 0) ?>">
+        <div class="an-drop" id="anDrop" data-an-product="<?php echo (int)($_GET['category_id'] ?? 0) ?>" data-an-file="photo_category">
             <input type="file" accept="image/*" multiple hidden>
             <svg class="an-ic" style="width:34px;height:34px"><use href="#an-i-upload"></use></svg>
             <b>فایل‌ها را اینجا رها کنید یا کلیک کنید</b>

@@ -48,7 +48,7 @@ $id = $selectOrdersByUserId['id'];
                     </div>
                     <div class="checkout-alert-title">
                         <h4> سفارش <span
-                                    class="checkout-alert-highlighted checkout-alert-highlighted-success"><?php echo $_GET['tracking_code'] ?></span>
+                                    class="checkout-alert-highlighted checkout-alert-highlighted-success"><?php echo htmlspecialchars((string)($_GET['tracking_code'] ?? '')) ?></span>
                             ثبت شد اما پرداخت ناموفق بود.
                         </h4>
                     </div>
@@ -70,7 +70,7 @@ $id = $selectOrdersByUserId['id'];
                         <h4 class="checkout-details-title px-res-1">
                             کد سفارش:
                             <span>
-                                        <?php echo $_GET['tracking_code'] ?>
+                                        <?php echo htmlspecialchars((string)($_GET['tracking_code'] ?? '')) ?>
                                     </span>
                         </h4>
                         <div class="row">
