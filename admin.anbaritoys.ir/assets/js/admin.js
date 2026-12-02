@@ -79,7 +79,7 @@
         }).then(function (res) {
             return res.text().then(function (txt) {
                 try { return JSON.parse(txt); }
-                catch (e) { return { status: res.status, raw: txt }; }
+                catch (e) { return { status: 0, httpStatus: res.status, raw: txt }; }
             });
         });
     };
@@ -101,7 +101,21 @@
        فعال‌سازی: <table data-an-table> داخل کارتی که .an-toolbar دارد
        ========================================================================== */
     function initTables() {
-        document.querySelectorAll('table[data-an-table]').forEach(function (table) {
+        var arDigits = '٠١٢٣٤٥٦٧٨٩', faDigits = '۰۱۲۳۴۵۶۷۸۹';
+        function normText(s) {
+            return String(s || '')
+                .replace(/[\u064A\u0649]/g, 'ی')
+                .replace(/\u0643/g, 'ک')
+                .replace(/\u200C/g, '')
+                .replace(/[٠-٩۰-۹]/g, function (c) {
+                    var i = arDigits.indexOf(c);
+                    return String(i > -1 ? i : faDigits.indexOf(c));
+                })
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
+        document.querySelectorAll('table[data-an-table]').forEach(function (table, tblIdx) {
             var card = table.closest('.an-card');
             if (!card) return;
             var tbody = table.querySelector('tbody');
@@ -111,12 +125,45 @@
             var pageSize = parseInt(table.getAttribute('data-an-page-size') || '10', 10);
             var page = 1;
             var sortKey = -1, sortDir = 1;
+            var stateKey = 'an:tbl:' + window.location.pathname + (tblIdx ? ':' + tblIdx : '');
 
             var searchBox = card.querySelector('.an-search input');
             var countEl = card.querySelector('.an-count');
             var pager = card.querySelector('.an-pager');
             var infoEl = card ? card.querySelector('.an-pager-info') : null;
 
+            function readState() {
+                if (tblIdx === 0) {
+                    var sp = new URLSearchParams(window.location.search);
+                    if (sp.has('page') || sp.has('q')) {
+                        return {
+                            page: Math.max(1, parseInt(sp.get('page') || '1', 10) || 1),
+                            q: sp.get('q') || ''
+                        };
+                    }
+                }
+                try {
+                    var saved = JSON.parse(sessionStorage.getItem(stateKey) || 'null');
+                    if (saved && typeof saved === 'object') {
+                        return {
+                            page: Math.max(1, parseInt(saved.page, 10) || 1),
+                            q: typeof saved.q === 'string' ? saved.q : ''
+                        };
+                    }
+                } catch (e) {}
+                return { page: 1, q: '' };
+            }
+            function saveState() {
+                var q = searchBox ? searchBox.value.trim() : '';
+                try { sessionStorage.setItem(stateKey, JSON.stringify({ page: page, q: q })); } catch (e) {}
+                if (tblIdx === 0 && window.history && window.history.replaceState) {
+                    var sp = new URLSearchParams(window.location.search);
+                    if (page > 1) sp.set('page', String(page)); else sp.delete('page');
+                    if (q) sp.set('q', q); else sp.delete('q');
+                    var qs = sp.toString();
+                    window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+                }
+            }
             function cellValue(row, idx) {
                 var cell = row.cells[idx];
                 if (!cell) return '';
@@ -125,13 +172,15 @@
             }
             function isNum(v) { return /^-?[\d\u06F0-\u06F9.,\s]+$/.test(v) && /[\d\u06F0-\u06F9]/.test(v); }
             function toNum(v) {
-                var d = '٠١٢٣٤٥٦٧٨٩', p = '۰۱۲۳۴۵۶۷۸۹';
                 v = String(v).replace(/[٠-٩۰-۹]/g, function (c) {
-                    var i = d.indexOf(c); return i > -1 ? i : p.indexOf(c);
+                    var i = arDigits.indexOf(c); return i > -1 ? i : faDigits.indexOf(c);
                 });
                 return parseFloat(v.replace(/[,\s]/g, '')) || 0;
             }
             function apply() {
+                var pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+                if (page > pages) page = pages;
+                if (page < 1) page = 1;
                 var start = (page - 1) * pageSize;
                 var visible = filtered.slice(start, start + pageSize);
                 allRows.forEach(function (r) { r.style.display = 'none'; });
@@ -142,16 +191,18 @@
                     bs[0].textContent = filtered.length ? (start + 1) + ' تا ' + Math.min(start + pageSize, filtered.length) : '۰';
                     bs[1].textContent = filtered.length;
                 }
-                if (pager) renderPager();
+                if (pager) {
+                    renderPager(pages);
+                    pager.style.display = filtered.length ? '' : 'none';
+                }
                 if (infoEl) infoEl.textContent = '';
                 var empty = card.querySelector('.an-empty');
-                if (empty) empty.parentNode.parentNode.style.display = filtered.length ? '' : 'none';
+                if (empty) empty.style.display = filtered.length ? 'none' : '';
                 var wrap = table.closest('.an-table-wrap');
                 if (wrap) wrap.style.display = filtered.length ? '' : 'none';
+                saveState();
             }
-            function renderPager() {
-                var pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-                if (page > pages) page = pages;
+            function renderPager(pages) {
                 pager.innerHTML = '';
                 function btn(label, target, disabled, current) {
                     var b = document.createElement('button');
@@ -162,22 +213,26 @@
                     pager.appendChild(b);
                 }
                 btn('قبلی', page - 1, page === 1);
+                var skipped = false;
                 for (var i = 1; i <= pages; i++) {
                     if (pages > 7 && i > 2 && i < pages - 1 && Math.abs(i - page) > 1) {
-                        if (i === 3) btn('…', 0, true);
+                        if (!skipped) { btn('…', 0, true); skipped = true; }
                         continue;
                     }
+                    skipped = false;
                     btn(i, i, false, i === page);
                 }
                 btn('بعدی', page + 1, page === pages);
             }
-            function doFilter() {
-                var q = searchBox ? searchBox.value.trim().toLowerCase() : '';
+            function doFilter(keepPage) {
+                var q = normText(searchBox ? searchBox.value : '');
+                var terms = q ? q.split(' ') : [];
                 filtered = allRows.filter(function (row) {
-                    if (!q) return true;
-                    return row.textContent.toLowerCase().indexOf(q) > -1;
+                    if (!terms.length) return true;
+                    var hay = row._anHay !== undefined ? row._anHay : (row._anHay = normText(row.textContent + ' ' + (row.getAttribute('data-search') || '')));
+                    return terms.every(function (t) { return hay.indexOf(t) > -1; });
                 });
-                page = 1;
+                if (!keepPage) page = 1;
                 if (sortKey > -1) doSort(sortKey, false);
                 apply();
             }
@@ -203,7 +258,11 @@
                     }
                 });
             }
-            if (searchBox) searchBox.addEventListener('input', doFilter);
+            if (searchBox) searchBox.addEventListener('input', function () { doFilter(false); });
+            table.addEventListener('an:row-removed', function () {
+                allRows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+                doFilter(true);
+            });
             table.querySelectorAll('thead th[data-sortable]').forEach(function (th) {
                 th.classList.add('is-sortable');
                 th.addEventListener('click', function () {
@@ -211,7 +270,10 @@
                     apply();
                 });
             });
-            apply();
+            var init = readState();
+            page = init.page;
+            if (searchBox && init.q) searchBox.value = init.q;
+            doFilter(true);
         });
     }
 
@@ -306,7 +368,7 @@
                 }
                 if (btn) btn.disabled = false;
                 if (errBox) {
-                    errBox.innerHTML = res.message || res.text || '<ul><li>خطای نامشخص</li></ul>';
+                    errBox.innerHTML = res.message || res.text || (res.raw !== undefined ? '<ul><li>پاسخ سرور نامعتبر بود؛ دوباره تلاش کنید.</li></ul>' : '<ul><li>خطای نامشخص</li></ul>');
                     errBox.style.display = 'block';
                     errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
@@ -581,6 +643,12 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        /* کلیک مستقیم از سایدبار وضعیت صفحه/جستجوی ذخیره‌شدهٔ همان جدول را ریست می‌کند */
+        document.querySelectorAll('#anSide a[href]').forEach(function (a) {
+            a.addEventListener('click', function () {
+                try { sessionStorage.removeItem('an:tbl:' + new URL(a.href, window.location.href).pathname); } catch (e) {}
+            });
+        });
         initTables();
         initEditors();
         initCategorySelects();

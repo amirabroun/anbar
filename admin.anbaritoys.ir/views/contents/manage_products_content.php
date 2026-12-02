@@ -16,7 +16,7 @@ $anbarSuggestedMeta = [
     <div class="an-toolbar">
         <div class="an-search">
             <svg class="an-ic"><use href="#an-i-search"></use></svg>
-            <input type="text" placeholder="جستجو در نام، کد یا برند…">
+            <input type="text" placeholder="جستجو در نام، کد، برند یا برچسب…">
         </div>
         <span class="an-count"></span>
         <a class="an-btn an-btn-primary an-btn-sm" href="create_products.php" style="margin-right:14px">
@@ -59,8 +59,9 @@ $anbarSuggestedMeta = [
                     }
                     $hasDiscount = !empty($getproduct['price_discounted']) && (int)$getproduct['price_discounted'] > 0;
                     $stock = (int)$getproduct['stock'];
+                    $searchExtra = htmlspecialchars(trim(($getproduct['english_title'] ?? '') . ' ' . ($getproduct['label'] ?? '')), ENT_QUOTES);
                     ?>
-                    <tr>
+                    <tr data-search="<?php echo $searchExtra ?>">
                         <td data-rank="1"><?php echo $key + 1 ?></td>
                         <td>
                             <?php if ($thumbUrl) { ?>
