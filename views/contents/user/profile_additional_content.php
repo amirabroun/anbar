@@ -16,7 +16,7 @@
                                 <?php echo initFormErrors()?>
                                 <form id="form_user_update">
 
-                                    <input type="hidden" value="<?php echo $_GET['mobile']?>" name="phone">
+                                    <input type="hidden" value="<?php echo htmlspecialchars((string)($_GET['mobile'] ?? ''))?>" name="phone">
                                     <div class="form-row-title">
                                         <h3>نام</h3>
                                     </div>

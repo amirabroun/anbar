@@ -9,11 +9,11 @@
             <div class="an-card-sub"><?php echo htmlspecialchars($product['title']) ?></div>
         </div>
         <div class="an-actions">
-            <a class="an-btn an-btn-ghost an-btn-sm" href="manage_products_photos.php?product_id=<?php echo $_GET['products_id'] ?>">
+            <a class="an-btn an-btn-ghost an-btn-sm" href="manage_products_photos.php?product_id=<?php echo (int)$_GET['products_id'] ?>">
                 <svg class="an-ic" style="width:15px;height:15px"><use href="#an-i-image"></use></svg>
                 عکس‌های محصول
             </a>
-            <a class="an-btn an-btn-ghost an-btn-sm" href="manage_products_category.php?product_id=<?php echo $_GET['products_id'] ?>">
+            <a class="an-btn an-btn-ghost an-btn-sm" href="manage_products_category.php?product_id=<?php echo (int)$_GET['products_id'] ?>">
                 <svg class="an-ic" style="width:15px;height:15px"><use href="#an-i-layers"></use></svg>
                 دسته‌بندی
             </a>

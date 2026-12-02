@@ -25,6 +25,9 @@ if (pageName() === 'update_photo_brand') {
                 }
                 $original_name = $file['name'];
                 $suffix = pathinfo($file['name'], PATHINFO_EXTENSION);
+                if (!allowImageExt($suffix)) {
+                    continue;
+                }
                 $new_name = md5($original_name . microtime()) . '.' . $suffix;
                 $path = '/images/brand/';
                 $full_path = rtrim(DOMAIN['document_root'], '/') . $path . $new_name;
@@ -88,6 +91,9 @@ if (pageName() === 'update_photo_brand') {
                 }
                 $original_name = $file['name'];
                 $suffix = pathinfo($file['name'], PATHINFO_EXTENSION);
+                if (!allowImageExt($suffix)) {
+                    continue;
+                }
                 $new_name = md5($original_name . microtime()) . '.' . $suffix;
                 $path = '/images/brand/';
                 $full_path = rtrim(DOMAIN['document_root'], '/') . $path . $new_name;

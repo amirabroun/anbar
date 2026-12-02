@@ -547,7 +547,7 @@ if(!isset($_GET['search'])){
                                         <div class="content">
                                             <p>هیچ کالایی با عنوان
                                                 <span class="text-info">
-                                                <?php echo strip_tags($_GET['search']) ?>
+                                                <?php echo htmlspecialchars(strip_tags((string)($_GET['search'] ?? '')), ENT_QUOTES) ?>
                                                 </span>
                                                 پیدا نشد.</p>
                                         </div>
@@ -1078,7 +1078,7 @@ if(!isset($_GET['search'])){
                                         <div class="content">
                                             <p>هیچ کالایی با عنوان
                                                 <span class="text-info">
-                                                <?php echo strip_tags($_GET['search']) ?>
+                                                <?php echo htmlspecialchars(strip_tags((string)($_GET['search'] ?? '')), ENT_QUOTES) ?>
                                                 </span>
                                                 پیدا نشد.</p>
                                         </div>
@@ -1608,7 +1608,7 @@ if(!isset($_GET['search'])){
                                         <div class="content">
                                             <p>هیچ کالایی با عنوان
                                                 <span class="text-info">
-                                                <?php echo strip_tags($_GET['search']) ?>
+                                                <?php echo htmlspecialchars(strip_tags((string)($_GET['search'] ?? '')), ENT_QUOTES) ?>
                                                 </span>
                                                 پیدا نشد.</p>
                                         </div>
@@ -2140,7 +2140,7 @@ if(!isset($_GET['search'])){
                                         <div class="content">
                                             <p>هیچ کالایی با عنوان
                                                 <span class="text-info">
-                                                <?php echo strip_tags($_GET['search']) ?>
+                                                <?php echo htmlspecialchars(strip_tags((string)($_GET['search'] ?? '')), ENT_QUOTES) ?>
                                                 </span>
                                                 پیدا نشد.</p>
                                         </div>

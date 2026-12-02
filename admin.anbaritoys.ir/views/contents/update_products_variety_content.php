@@ -18,7 +18,7 @@ $anVariety = selectproductvariety($_GET['product_variety_id']);
     <div class="an-card-body">
         <?php echo initFormErrors() ?>
         <form data-an-variety="update" novalidate>
-            <input type="hidden" name="product_variety_id" value="<?php echo $_GET['product_variety_id'] ?>">
+            <input type="hidden" name="product_variety_id" value="<?php echo (int)$_GET['product_variety_id'] ?>">
             <div class="an-form-grid">
                 <div class="an-field">
                     <label>موجودی <small>*</small></label>

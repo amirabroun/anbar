@@ -19,7 +19,7 @@ $selectColorForProducts = selectColorForProduct();
     <div class="an-card-body">
         <?php echo initFormErrors() ?>
         <form data-an-variety="create" novalidate>
-            <input type="hidden" name="product_id" value="<?php echo $_GET['products_id'] ?>">
+            <input type="hidden" name="product_id" value="<?php echo (int)$_GET['products_id'] ?>">
             <div class="an-form-grid">
                 <div class="an-field">
                     <label>رنگ <small>*</small></label>

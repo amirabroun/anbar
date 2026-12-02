@@ -13,7 +13,7 @@
         </a>
     </div>
     <div class="an-card-body">
-        <div class="an-drop" id="anDrop" data-an-product="<?php echo $_GET['product_id'] ?>">
+        <div class="an-drop" id="anDrop" data-an-product="<?php echo (int)$_GET['product_id'] ?>">
             <input type="file" accept="image/*" multiple hidden>
             <svg class="an-ic" style="width:34px;height:34px"><use href="#an-i-upload"></use></svg>
             <b>عکس‌ها را اینجا رها کنید یا کلیک کنید</b>

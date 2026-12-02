@@ -81,6 +81,8 @@ Pages then `include` view partials from `views/partial/` (headers, navbar, foote
   - `redirect('/login.php')` is an absolute path — correct on the prod subdomain, breaks locally under `/admin/` (locally it lands on the main site's `/login.php`).
   - Admin pages are CRUD-style (`create_products.php`, `manage_all_products.php`, `manage_brand.php`, …) rendered with admin-side views/assets.
 - Product deletion cascades across related tables (photos, category links, varieties, comments, discount-code links, order lines …) — see the delete logic in `admin.anbaritoys.ir/models/Product.php` before touching product data.
+- Product create/update JSON contract (E2E-verified 2026-12-02 on the prod-import DB): validation failures answer `{"status":400,"title":…,"message":<html>}` from `validator()` in `helpers/function.php` — **that is the loaded helper file; `helper/functions.php` is a stale near-copy, don't edit it for validation changes**. `postProductForm` (admin.js) treats only real JSON `status==200` as success (`res.raw === undefined` guard) — non-JSON pages (fatals/warnings) surface as form errors, not success toasts. `MiniDescription`/`label` are varchar(500) and truncated server-side in `ProductsRequest.php` (strict mode turns longer values into PDO fatals); `price`/`stock`/`price_discounted` are range-checked (int(11), non-negative) before insert; `price_discounted` is optional on create AND update (empty = no discount, `(int)` cast); `validatePersianChars` whitelist accepts Persian digits (۰-۹), ZWNJ, parens and `.،؛؟` next to the original letters. Every new product starts `status=inactive` (BACKLOG §18).
+- **Uploads (admin): extension whitelist + absolute paths only.** Every upload branch passes through `allowImageExt()` (`helpers/function.php`); adding a new upload handler without it reopens BACKLOG §19 (client-controlled extension → web-root execution). php-fpm sets CWD to the **request script's directory** (probe-verified 2026-12-02: CWD of `/admin/requests/X.php` is `admin.anbaritoys.ir/requests`) — CWD-relative targets like `'../photos.anbaritoys.ir/'` resolve wrong for direct-endpoint handlers; resolve upload paths from `__DIR__` (PhotoProductRequest) or keep them CWD-relative only when the main script is the admin-root page (changePic via banner.php).
 
 ### Admin shell state (since the 2026-09 redesign)
 
@@ -93,8 +95,8 @@ Pages then `include` view partials from `views/partial/` (headers, navbar, foote
 
 ## 5. Payments & SMS
 
-- **Zarinpal** is the configured gateway (`GATEWAY_PAYMENT` in `config/app.php`; merchant id from `env('ZARINPAL_MERCHANT_ID')` with a production fallback). Flow: `shopping-payment.php` → zarinpal → `callback.php` → `verify.php`.
-  ⚠️ **Known hole:** `callback.php` currently trusts `$_GET['Status']` from the redirect instead of verifying server-side. `verify.php` exists but isn't wired into the flow. See BACKLOG.
+- **Zarinpal** is the configured gateway (`GATEWAY_PAYMENT` in `config/app.php`; merchant id from `env('ZARINPAL_MERCHANT_ID')` with a production fallback). Flow: `shopping-payment.php` → zarinpal → `callback.php` → order/stock update.
+  ✅ **Verify wired (2026-11-21, needs gateway E2E by owner before deploy):** `callback.php:77` calls `verifyTransaction()` (zarinpal `/pg/v4/payment/verify.json`, toman×10 rial, codes 100+101) before creating the order and stores the gateway `ref_id` as `track_id`; verify failure takes the not-paid path. The old «trusts `$_GET['Status']`» hole is closed locally — see BACKLOG §1.
 - **IDPay** SDK also present (`tools/gateway-payment/idpay.php`) — legacy/alternative.
 - **SMS**: Kavenegar SDK (`tools/kavenegar/`) wrapped by `tools/sms-service.php`; used for login/register verification codes. Real API keys are a deployment concern.
 

@@ -7,7 +7,7 @@
 </div><!-- /.an-main -->
 </div><!-- /.an-app -->
 <div class="an-toast-stack" id="anToastStack"></div>
-<script src="assets/js/admin.js"></script>
+<script src="assets/js/admin.js?v=2"></script>
 <?php if (isset($_SESSION['message'])) { ?>
 <script>
 document.addEventListener('DOMContentLoaded', function () {

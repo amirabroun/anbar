@@ -19,8 +19,6 @@
         </div>
         <div class="anbar-hero-stats" aria-hidden="true">
             <div class="stat-chip"><strong>+۷۰۰</strong><span>اسباب‌بازی</span></div>
-            <div class="stat-chip"><strong>۲۴س</strong><span>ارسال تهران</span></div>
-            <div class="stat-chip"><strong>۷ روز</strong><span>ضمانت بازگشت</span></div>
         </div>
     </div>
 </section>

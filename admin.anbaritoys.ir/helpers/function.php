@@ -217,7 +217,8 @@ function initFormErrors($errors = null)
 
 function validatePersianChars($data)
 {
-    if (!preg_match("/^([0-9\-\_ پچجحخهعغفقثصضشسیبلاتنمکگوئدذرزطظژآ])+$/u", $data)) {
+    // علاوه بر حروف: ارقام فارسی، نیم‌فاصله، پرانتز و نقطه/ویرگول‌ها مجازند
+    if (!preg_match("/^([0-9\x{06F0}-\x{06F9}\x{200C}\-\_ پچجحخهعغفقثصضشسیبلاتنمکگوئدذرزطظژآ()\.،؛؟])+$/u", $data)) {
         return false;
     }
     return true;
@@ -243,6 +244,13 @@ function validateMobile($data)
         return false;
     }
     return $data;
+}
+
+// پسوندهای مجاز آپلود تصویر — هر شاخهٔ move_uploaded_file باید از این گذر کند
+// (svg عمداً مجاز نیست — XSS)
+function allowImageExt($suffix)
+{
+    return in_array(strtolower((string)$suffix), ['jpg', 'jpeg', 'png', 'webp', 'gif', 'jfif'], true);
 }
 
 function validateLenPass($data)

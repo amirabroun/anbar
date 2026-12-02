@@ -24,7 +24,7 @@ $selectPackForProducts = selectPackForProduct();
         <?php echo initFormErrors() ?>
         <form method="post" novalidate>
             <input type="hidden" name="action" value="create_product_details">
-            <input type="hidden" name="product_id" value="<?php echo $_GET['product_id'] ?>">
+            <input type="hidden" name="product_id" value="<?php echo (int)$_GET['product_id'] ?>">
             <div class="an-form-grid">
                 <div class="an-field">
                     <label>وزن</label>
