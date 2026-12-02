@@ -1,4 +1,12 @@
 <?php
+// guard مشترک هر ۱۱ شاخهٔ آپلود — پسوند از نام فایل کلاینت می‌آید، فقط تصویر
+if (isset($_FILES['fileToUpload']['name']) && $_FILES['fileToUpload']['name'] !== '' && !allowImageExt(pathinfo($_FILES['fileToUpload']['name'], PATHINFO_EXTENSION))) {
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
+    setMessage('عملیات نا موفق', 'فرمت فایل مجاز نیست — فقط jpg، png، webp، gif، jfif', 'error');
+    $_SESSION['flag'] = "no";
+    header("location:../../banner.php");
+    exit;
+}
 if (isset($_POST['action'])&& $_POST['action']=== 'changeBanner1'){
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $target_dir = "../assets/img/banner/";
